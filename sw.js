@@ -1,37 +1,45 @@
+const CACHE = 'rouparia-historico-v2';
 
-const CACHE = "rouparia-facil-v1";
-
-const ARQUIVOS = [
-  "./index.html",
-  "./manifest.json"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
+self.addEventListener('install', e => {
+  e.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ARQUIVOS))
+      .then(c => c.addAll([
+        './',
+        './index.html',
+        './manifest.json'
+      ]))
       .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+self.addEventListener('activate', e => {
+  e.waitUntil(self.clients.claim());
 });
 
-self.addEventListener("fetch", event => {
+self.addEventListener('fetch', e => {
   if (
-    event.request.method !== "GET" ||
-    new URL(event.request.url).origin !== self.location.origin
+    e.request.method !== 'GET' ||
+    new URL(e.request.url).origin !== self.location.origin
   ) return;
 
-  event.respondWith(
-    caches.match(event.request).then(resposta => {
-      return resposta || fetch(event.request).catch(() => {
-        if (event.request.mode === "navigate") {
-          return caches.match("./index.html");
-        }
-        return Response.error();
-      });
+  e.respondWith(
+    fetch(e.request).then(r => {
+      if (r.ok) {
+        const copy = r.clone();
+        caches.open(CACHE)
+          .then(c => c.put(e.request, copy));
+      }
+      return r;
+    }).catch(async () => {
+      return await caches.match(e.request, {
+        cacheName: CACHE
+      }) || (
+        e.request.mode === 'navigate'
+          ? await caches.match('./index.html', {
+              cacheName: CACHE
+            })
+          : Response.error()
+      );
     })
   );
 });
