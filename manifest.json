@@ -1,11 +1,1 @@
-{
-  "name": "Rouparia Fácil",
-  "short_name": "Rouparia",
-  "description": "Controle de reposição de rouparia",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f0f5f5",
-  "theme_color": "#176b70",
-  "lang": "pt-BR"
-}
+{"name": "Rouparia Fácil", "short_name": "Rouparia", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f1f6f6", "theme_color": "#176b70", "icons": [{"src": "icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}]}
